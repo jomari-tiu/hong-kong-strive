@@ -1,0 +1,385 @@
+{% comment %}
+  Product page: image gallery + info column with variant picker and add-to-cart.
+
+  How variant switching works:
+  1. Options (Size, Color...) are radio buttons.
+  2. On change, JS finds the matching variant in the JSON below and sets the
+     hidden <input name="id"> (that's what the cart actually receives).
+  3. JS then fetches this same page with ?variant=ID&section_id=... — the
+     Section Rendering API returns just this section's HTML, rendered by
+     Liquid for that variant — and swaps in the new price and the add area
+     (an add-to-cart button when in stock, a "Sold out" label when not).
+{% endcomment %}
+
+{% assign current_variant = product.selected_or_first_available_variant %}
+
+<div class="section product" data-section-id="{{ section.id }}">
+  <div class="product__gallery">
+    {% for media in product.media %}
+      <div class="product__media">
+        {% if media.media_type == 'image' %}
+          {% liquid
+            assign loading = 'lazy'
+            if forloop.first
+              assign loading = 'eager'
+            endif
+          %}
+          {{
+            media
+            | image_url: width: 1600
+            | image_tag:
+              loading: loading,
+              widths: '600, 900, 1200, 1600',
+              sizes: '(min-width: 990px) 55vw, 100vw'
+          }}
+        {% else %}
+          {{ media | media_tag }}
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="product__media">{{ 'product-1' | placeholder_svg_tag }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="product__info">
+    {% if section.settings.show_vendor %}
+      <p class="product__vendor">{{ product.vendor }}</p>
+    {% endif %}
+
+    <h1 class="product__title">{{ product.title }}</h1>
+
+    <div data-price>
+      {% render 'price', target: current_variant %}
+    </div>
+
+    {% form 'product', product, class: 'product__form' %}
+      {% unless product.has_only_default_variant %}
+        <variant-picker>
+          {% for option in product.options_with_values %}
+            <fieldset class="product__option">
+              <legend>
+                {{ option.name }}: <span data-option-value>{{ option.selected_value }}</span>
+              </legend>
+              <div class="product__option-values">
+                {% for value in option.values %}
+                  <label class="option-pill">
+                    <input
+                      type="radio"
+                      name="{{ option.name | handleize }}"
+                      value="{{ value | escape }}"
+                      {% if option.selected_value == value %}
+                        checked
+                      {% endif %}
+                    >
+                    <span>{{ value }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+          {% endfor %}
+
+          {% # The full variant list, for JS. Liquid can't run inside the javascript tag, so data is passed as JSON here. %}
+          <script type="application/json" data-variants>
+            {{ product.variants | json }}
+          </script>
+        </variant-picker>
+      {% endunless %}
+
+      <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+      <div class="product__quantity">
+        <label for="Quantity-{{ section.id }}">{{ 'products.quantity' | t }}</label>
+        <input
+          id="Quantity-{{ section.id }}"
+          class="field"
+          type="number"
+          name="quantity"
+          value="1"
+          min="1"
+        >
+      </div>
+
+      <div class="product__buttons">
+        {% # Swapped by the variant picker. In stock: a button. Sold out: a label, not a button. %}
+        <div data-add-area>
+          {% if current_variant.available %}
+            <button class="button button--full" type="submit" name="add">
+              {{ 'products.add_to_cart' | t }}
+              <span class="button__arrow" aria-hidden="true">&rarr;</span>
+            </button>
+          {% else %}
+            {% render 'sold-out-label', show_note: true %}
+          {% endif %}
+        </div>
+
+        {% # Used by JS when the picked option combination doesn't exist at all (no variant to render) %}
+        <template data-unavailable-template>
+          {% render 'sold-out-label', message_key: 'products.unavailable' %}
+        </template>
+
+        {% # Shopify's JS powers this, so it must stay in the page; CSS hides it when sold out. %}
+        {% if section.settings.show_dynamic_checkout %}
+          {{ form | payment_button }}
+        {% endif %}
+      </div>
+    {% endform %}
+
+    {% if product.description != blank %}
+      <div class="product__description rte">
+        {{ product.description }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .product {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 990px) {
+    .product {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .product__info {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  /* Mobile: swipeable row. Desktop: stacked images. */
+  .product__gallery {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 88%;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  @media (min-width: 990px) {
+    .product__gallery {
+      grid-auto-flow: row;
+      grid-template-columns: 1fr 1fr;
+      overflow: visible;
+    }
+
+    .product__gallery .product__media:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .product__media {
+    overflow: hidden;
+    scroll-snap-align: start;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+  }
+
+  .product__media img {
+    width: 100%;
+  }
+
+  .product__info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .product__vendor {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .product__title {
+    font-size: calc(clamp(1.75rem, 2vw + 1rem, 2.5rem) * var(--heading-scale));
+  }
+
+  [data-price] .price {
+    font-size: 1.25rem;
+  }
+
+  .product__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .product__option {
+    padding: 0;
+    border: 0;
+  }
+
+  .product__option legend {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .product__option legend span {
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .product__option-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .option-pill input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .option-pill span {
+    display: inline-block;
+    min-width: 3rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-button);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+  .option-pill span:hover {
+    border-color: var(--color-foreground);
+  }
+
+  .option-pill input:checked + span {
+    border-color: var(--color-foreground);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .option-pill input:focus-visible + span {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .product__quantity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 8rem;
+  }
+
+  .product__quantity label {
+    font-weight: 600;
+  }
+
+  .product__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* Sold out = no buttons, no quantity. Shopify always renders "Buy it now",
+     so we hide it with CSS whenever the sold-out label is showing. Pure CSS,
+     so it also updates when the variant picker swaps the label in or out. */
+  .product__buttons:has(.sold-out-label) .shopify-payment-button,
+  .product__form:has(.sold-out-label) .product__quantity {
+    display: none;
+  }
+
+  .product__description {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-muted);
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class VariantPicker extends HTMLElement {
+    connectedCallback() {
+      this.variants = JSON.parse(this.querySelector('[data-variants]').textContent);
+      this.section = this.closest('[data-section-id]');
+      this.addEventListener('change', () => this.onChange());
+    }
+
+    onChange() {
+      // Selected value for each option, in order: ["M", "Blue"]
+      const selected = [...this.querySelectorAll('fieldset')].map(
+        (fieldset) => fieldset.querySelector('input:checked').value
+      );
+
+      // Show the picked value next to each option name
+      this.querySelectorAll('fieldset').forEach((fieldset, i) => {
+        fieldset.querySelector('[data-option-value]').textContent = selected[i];
+      });
+
+      const variant = this.variants.find((v) =>
+        v.options.every((value, i) => value === selected[i])
+      );
+
+      if (!variant) {
+        // This combination doesn't exist (e.g. "XL / Red" was never created),
+        // so there's nothing to fetch: show the "Unavailable" label from the <template>.
+        const template = this.section.querySelector('[data-unavailable-template]');
+        this.section.querySelector('[data-add-area]').replaceChildren(template.content.cloneNode(true));
+        return;
+      }
+
+      // 1. This is what actually gets added to the cart
+      this.section.querySelector('[data-variant-id]').value = variant.id;
+
+      // 2. Keep the URL shareable: /products/shirt?variant=123
+      const url = new URL(window.location.href);
+      url.searchParams.set('variant', variant.id);
+      window.history.replaceState({}, '', url);
+
+      // 3. Section Rendering API: ask Shopify to render ONLY this section for the new variant
+      this.renderSection(variant.id);
+    }
+
+    async renderSection(variantId) {
+      const sectionId = this.section.dataset.sectionId;
+      const response = await fetch(
+        `${window.location.pathname}?variant=${variantId}&section_id=${sectionId}`
+      );
+      const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+
+      // Swap only the price and the add area (button OR sold-out label).
+      // "Buy it now" is left alone: Shopify's own JS powers it; CSS hides it when sold out.
+      ['[data-price]', '[data-add-area]'].forEach((selector) => {
+        const fresh = html.querySelector(selector);
+        const current = this.section.querySelector(selector);
+        if (fresh && current) current.replaceWith(fresh);
+      });
+    }
+  }
+
+  if (!customElements.get('variant-picker')) {
+    customElements.define('variant-picker', VariantPicker);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.product",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "Show dynamic checkout buttons",
+      "info": "Shows \"Buy it now\" and express payment buttons like Shop Pay",
+      "default": true
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

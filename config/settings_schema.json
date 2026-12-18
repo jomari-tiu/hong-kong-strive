@@ -1,0 +1,203 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Corduroy",
+    "theme_version": "0.1.0",
+    "theme_author": "Learning Shopify",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://support.shopify.com/"
+  },
+  {
+    "name": "t:general.typography",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:general.fonts"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "default": "anton_n4",
+        "label": "Headings"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_primary_font",
+        "default": "instrument_sans_n4",
+        "label": "Body"
+      },
+      {
+        "type": "range",
+        "id": "heading_scale",
+        "min": 80,
+        "max": 130,
+        "step": 5,
+        "unit": "%",
+        "label": "Heading size",
+        "default": 100
+      }
+    ]
+  },
+  {
+    "name": "t:general.layout",
+    "settings": [
+      {
+        "type": "select",
+        "id": "max_page_width",
+        "label": "t:labels.page_width",
+        "options": [
+          { "value": "90rem", "label": "t:options.page_width.narrow" },
+          { "value": "110rem", "label": "t:options.page_width.wide" }
+        ],
+        "default": "90rem"
+      },
+      {
+        "type": "range",
+        "id": "min_page_margin",
+        "min": 10,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "t:labels.page_margin",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "section_spacing",
+        "min": 24,
+        "max": 120,
+        "step": 4,
+        "unit": "px",
+        "label": "Space between sections",
+        "default": 64
+      }
+    ]
+  },
+  {
+    "name": "t:general.colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "background_color",
+        "default": "#EFEEE9",
+        "label": "t:labels.background"
+      },
+      {
+        "type": "color",
+        "id": "foreground_color",
+        "default": "#0B0B0B",
+        "label": "Text"
+      },
+      {
+        "type": "color",
+        "id": "surface_color",
+        "default": "#E2E1D9",
+        "label": "Secondary background",
+        "info": "Used for cards, the announcement bar and alternating sections"
+      },
+      {
+        "type": "color",
+        "id": "accent_color",
+        "default": "#D2FF3A",
+        "label": "Buttons"
+      },
+      {
+        "type": "color",
+        "id": "accent_text_color",
+        "default": "#0B0B0B",
+        "label": "Button text"
+      },
+      {
+        "type": "color",
+        "id": "sale_color",
+        "default": "#FF4A1C",
+        "label": "Sale price and badges"
+      }
+    ]
+  },
+  {
+    "name": "Shapes",
+    "settings": [
+      {
+        "type": "range",
+        "id": "button_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "label": "Button corner radius",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "card_radius",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "label": "Image and card corner radius",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "input_corner_radius",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "unit": "px",
+        "label": "t:labels.input_corner_radius",
+        "default": 0
+      }
+    ]
+  },
+  {
+    "name": "Motion",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "enable_animations",
+        "label": "Enable scroll animations",
+        "info": "Reveals, parallax and the pinned product rail. Always off for visitors who ask their device to reduce motion.",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "parallax_strength",
+        "min": 0,
+        "max": 150,
+        "step": 10,
+        "unit": "%",
+        "label": "Parallax strength",
+        "default": 100
+      }
+    ]
+  },
+  {
+    "name": "Product cards",
+    "settings": [
+      {
+        "type": "select",
+        "id": "card_image_ratio",
+        "label": "Image shape",
+        "options": [
+          { "value": "1 / 1", "label": "Square" },
+          { "value": "3 / 4", "label": "Portrait" },
+          { "value": "4 / 3", "label": "Landscape" }
+        ],
+        "default": "3 / 4"
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_second_image",
+        "label": "Show second image on hover",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_vendor",
+        "label": "Show vendor",
+        "default": false
+      }
+    ]
+  }
+]

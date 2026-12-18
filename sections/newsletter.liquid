@@ -1,0 +1,107 @@
+{% comment %}
+  Newsletter band: huge headline on the accent color, underline-style form.
+  Reuses the 'newsletter-form' snippet from the footer.
+{% endcomment %}
+
+{% assign heading_lines = section.settings.heading | newline_to_br | split: '<br />' %}
+
+<section class="newsletter full-width">
+  <div class="newsletter__inner">
+    <h2 class="newsletter__heading" data-reveal="lines">
+      {% for line in heading_lines %}
+        <span class="line" style="--line: {{ forloop.index0 }};"><span>{{ line | strip | escape }}</span></span>
+      {% endfor %}
+    </h2>
+
+    <div class="newsletter__side" data-reveal style="--i: 2;">
+      {% if section.settings.text != blank %}
+        <div class="rte">{{ section.settings.text }}</div>
+      {% endif %}
+      {% render 'newsletter-form', form_id: section.id %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .newsletter {
+    margin-top: calc(var(--section-spacing) / 2);
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .newsletter__inner {
+    display: grid;
+    gap: 2.5rem;
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: clamp(4rem, 10vw, 8rem) var(--page-margin);
+  }
+
+  .newsletter__heading {
+    font-size: calc(clamp(3.5rem, 11vw, 10rem) * var(--heading-scale));
+    line-height: 0.82;
+  }
+
+  .newsletter__side {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    max-width: 30rem;
+  }
+
+  /* Underline-only input on the accent band */
+  .newsletter .field {
+    border: 0;
+    border-bottom: 1px solid currentcolor;
+    padding-inline: 0;
+    color: inherit;
+  }
+
+  .newsletter .field::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  .newsletter .button {
+    background-color: var(--color-accent-text);
+    border-color: var(--color-accent-text);
+    color: var(--color-accent);
+  }
+
+  .newsletter .button::before {
+    background-color: var(--color-background);
+  }
+
+  .newsletter .button:hover {
+    color: var(--color-foreground);
+  }
+
+  @media (min-width: 990px) {
+    .newsletter__inner {
+      grid-template-columns: 1.6fr 1fr;
+      align-items: end;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "First\ntracks"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Drops, restocks and snow reports. 10% off your first order.</p>"
+    }
+  ],
+  "presets": [{ "name": "Newsletter", "category": "Forms" }]
+}
+{% endschema %}

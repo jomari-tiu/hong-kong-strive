@@ -1,0 +1,149 @@
+{% comment %}
+  Collection page: title, description, sort dropdown, product grid, pagination.
+
+  Sorting needs no JS framework: it's a plain GET form. Choosing an option
+  reloads the page as /collections/shirts?sort_by=price-ascending and Shopify
+  sorts `collection.products` for us.
+{% endcomment %}
+
+<div class="section collection" style="--columns: {{ section.settings.columns }};">
+  <div class="collection__header">
+    <h1>{{ collection.title }}</h1>
+    {% if collection.description != blank %}
+      <div class="collection__description rte">{{ collection.description }}</div>
+    {% endif %}
+  </div>
+
+  {% paginate collection.products by section.settings.products_per_page %}
+    <div class="collection__toolbar">
+      <p class="collection__count">
+        {{ 'collections.product_count' | t: count: collection.products_count }}
+      </p>
+
+      <form class="collection__sort" method="get">
+        <label for="SortBy">{{ 'collections.sort_by' | t }}</label>
+        <select id="SortBy" class="field" name="sort_by" onchange="this.form.submit()">
+          {% assign sort_by = collection.sort_by | default: collection.default_sort_by %}
+          {% for option in collection.sort_options %}
+            <option
+              value="{{ option.value }}"
+              {% if option.value == sort_by %}
+                selected
+              {% endif %}
+            >
+              {{ option.name }}
+            </option>
+          {% endfor %}
+        </select>
+        <noscript><button class="button" type="submit">{{ 'collections.sort_by' | t }}</button></noscript>
+      </form>
+    </div>
+
+    <ul class="product-grid" role="list">
+      {% for product in collection.products %}
+        <li>{% render 'product-card', product: product, index: forloop.index %}</li>
+      {% else %}
+        <li class="collection__empty">{{ 'collections.empty' | t }}</li>
+      {% endfor %}
+    </ul>
+
+    {% if paginate.pages > 1 %}
+      <nav class="pagination" aria-label="{{ 'collections.pagination' | t }}">
+        {{ paginate | default_pagination: next: '&rarr;', previous: '&larr;' }}
+      </nav>
+    {% endif %}
+  {% endpaginate %}
+</div>
+
+{% stylesheet %}
+  .collection__header {
+    margin-bottom: 2rem;
+  }
+
+  .collection__description {
+    max-width: 65ch;
+    margin-top: 1rem;
+    color: var(--color-muted);
+  }
+
+  .collection__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--color-border);
+  }
+
+  .collection__count {
+    color: var(--color-muted);
+  }
+
+  .collection__sort {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .collection__sort .field {
+    width: auto;
+    min-height: 2.5rem;
+  }
+
+  .collection__empty {
+    grid-column: 1 / -1;
+    padding: 4rem 0;
+    text-align: center;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 3rem;
+  }
+
+  .pagination span,
+  .pagination a {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    text-decoration: none;
+  }
+
+  .pagination .current {
+    border-bottom: 2px solid currentcolor;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.collection",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "label": "Products per page",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "Columns on desktop",
+      "default": 4
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}
