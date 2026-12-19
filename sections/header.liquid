@@ -1,6 +1,6 @@
 {% comment %}
   Site header.
-  - Desktop: menu left, logo center, text links right ("Search  Account  Cart (2)").
+  - Desktop: menu left, logo center, text links right ("Search  Log in / Hi, Name  Cart (2)").
   - Mobile: burger opens a full-screen menu (native <details>, no JS needed).
   - On the homepage it can sit transparently on top of the hero; motion.js adds
     .is-scrolled once you scroll, which makes it solid again.
@@ -10,6 +10,22 @@
   assign overlay = false
   if section.settings.transparent_on_home and template.name == 'index'
     assign overlay = true
+  endif
+
+  # On the real store, routes.account_url is already a full https://shopify.com/... URL.
+  # In local `theme dev` it's just "/account", and the proxy breaks that redirect,
+  # so only then do we make it absolute on the store domain.
+  # Same URL for logged in and out: Shopify shows the login screen when needed.
+  assign account_url = routes.account_url
+  assign first_char = account_url | slice: 0
+  if first_char == '/'
+    assign account_url = shop.url | append: account_url
+  endif
+
+  # `customer` is only set when someone is logged in. Not every customer has a first name.
+  if customer
+    assign customer_name = customer.first_name | default: customer.name | default: customer.email | split: '@' | first
+    assign greeting = 'header.greeting' | t: name: customer_name
   endif
 %}
 
@@ -37,6 +53,18 @@
               {{ link.title | escape }}
             </a>
           {% endfor %}
+
+          {% if shop.customer_accounts_enabled %}
+            <a class="mobile-menu__account" href="{{ account_url }}" style="--i: {{ section.settings.menu.links.size }};">
+              {% if customer %}
+                <span class="eyebrow"><span class="site-header__dot" aria-hidden="true"></span>{{ 'header.signed_in' | t }}</span>
+                <span class="mobile-menu__account-text">{{ greeting | escape }} &rarr;</span>
+              {% else %}
+                <span class="eyebrow">{{ 'header.account' | t }}</span>
+                <span class="mobile-menu__account-text">{{ 'header.log_in' | t }} &rarr;</span>
+              {% endif %}
+            </a>
+          {% endif %}
         </nav>
       </details>
 
@@ -70,17 +98,18 @@
     <div class="site-header__end">
       <a class="site-header__text-link eyebrow" href="{{ routes.search_url }}" data-search-open>{{ 'header.search' | t }}</a>
       {% if shop.customer_accounts_enabled %}
-        {% liquid
-          # On the real store, routes.account_url is already a full https://shopify.com/... URL.
-          # In local `theme dev` it's just "/account", and the proxy breaks that redirect,
-          # so only then do we make it absolute on the store domain.
-          assign account_url = routes.account_url
-          assign first_char = account_url | slice: 0
-          if first_char == '/'
-            assign account_url = shop.url | append: account_url
-          endif
-        %}
-        <a class="site-header__text-link eyebrow" href="{{ account_url }}">{{ 'header.account' | t }}</a>
+        {% if customer %}
+          <a
+            class="site-header__text-link site-header__greeting eyebrow"
+            href="{{ account_url }}"
+            aria-label="{{ 'header.your_account' | t }}: {{ greeting | escape }}"
+          >
+            <span class="site-header__dot" aria-hidden="true"></span>
+            {{- greeting | escape -}}
+          </a>
+        {% else %}
+          <a class="site-header__text-link eyebrow" href="{{ account_url }}">{{ 'header.log_in' | t }}</a>
+        {% endif %}
       {% endif %}
 
       <a class="site-header__icon site-header__search-icon" href="{{ routes.search_url }}" aria-label="{{ 'header.search' | t }}" data-search-open>
@@ -212,6 +241,44 @@
 
   .site-header__text-link {
     display: none;
+  }
+
+  /* Logged in: a small lime dot before "Hi, Name", like an "online" light */
+  .site-header__greeting {
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .site-header__dot {
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-foreground);
+  }
+
+  /* Account row at the bottom of the mobile menu: smaller than the page links */
+  .mobile-menu__panel .mobile-menu__account {
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-primary--family);
+    font-size: 1.1rem;
+    text-transform: none;
+  }
+
+  .mobile-menu__account .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0;
+  }
+
+  .mobile-menu__account-text {
+    font-weight: 600;
   }
 
   .site-header__icon {
