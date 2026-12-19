@@ -42,16 +42,42 @@
         </summary>
         <nav class="mobile-menu__panel" aria-label="{{ 'header.menu' | t }}">
           {% for link in section.settings.menu.links %}
-            <a
-              href="{{ link.url }}"
-              style="--i: {{ forloop.index0 }};"
-              {% if link.active %}
-                aria-current="page"
-              {% endif %}
-            >
-              <span class="eyebrow">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
-              {{ link.title | escape }}
-            </a>
+            {% assign number = forloop.index | prepend: '0' | slice: -2, 2 %}
+            {% if link.links.size > 0 %}
+              {% # A link with children becomes an expandable group %}
+              <details class="mobile-menu__group" style="--i: {{ forloop.index0 }};"{% if link.child_active %} open{% endif %}>
+                <summary class="mobile-menu__link">
+                  <span class="eyebrow">{{ number }}</span>
+                  {{ link.title | escape }}
+                  <span class="mobile-menu__plus" aria-hidden="true"></span>
+                </summary>
+                <div class="mobile-menu__sub">
+                  {% for child in link.links %}
+                    <a
+                      href="{{ child.url }}"
+                      {% if child.active %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{- child.title | escape -}}
+                    </a>
+                  {% endfor %}
+                  <a class="mobile-menu__view-all" href="{{ link.url }}">{{ 'general.view_all' | t }} &rarr;</a>
+                </div>
+              </details>
+            {% else %}
+              <a
+                class="mobile-menu__link"
+                href="{{ link.url }}"
+                style="--i: {{ forloop.index0 }};"
+                {% if link.active %}
+                  aria-current="page"
+                {% endif %}
+              >
+                <span class="eyebrow">{{ number }}</span>
+                {{ link.title | escape }}
+              </a>
+            {% endif %}
           {% endfor %}
 
           {% if shop.customer_accounts_enabled %}
@@ -68,19 +94,54 @@
         </nav>
       </details>
 
-      <nav class="site-header__nav" aria-label="{{ 'header.menu' | t }}">
+      <nav-menu class="site-header__nav" role="navigation" aria-label="{{ 'header.menu' | t }}">
         {% for link in section.settings.menu.links %}
-          <a
-            class="eyebrow"
-            href="{{ link.url }}"
-            {% if link.active %}
-              aria-current="page"
-            {% endif %}
-          >
-            {{- link.title | escape -}}
-          </a>
+          {% if link.links.size > 0 %}
+            {% comment %}
+              Second-level links open in a full-width panel under the header.
+              <details> gives click / tap / keyboard for free; nav-menu (below) adds hover and Esc.
+            {% endcomment %}
+            <details class="nav-dropdown" data-nav-dropdown>
+              <summary class="nav-dropdown__toggle eyebrow">
+                <span class="site-header__nav-label"{% if link.child_active %} data-active{% endif %}>
+                  {{- link.title | escape -}}
+                </span>
+              </summary>
+              <div class="nav-dropdown__panel">
+                <div class="nav-dropdown__intro">
+                  <p class="eyebrow">{{ link.title | escape }}</p>
+                  <a class="nav-dropdown__all eyebrow" href="{{ link.url }}">{{ 'general.view_all' | t }} &rarr;</a>
+                </div>
+                <ul class="nav-dropdown__list" role="list">
+                  {% for child in link.links %}
+                    <li>
+                      <a
+                        href="{{ child.url }}"
+                        {% if child.active %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        <span class="eyebrow">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                        <span class="nav-dropdown__title">{{ child.title | escape }}</span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </details>
+          {% else %}
+            <a
+              class="eyebrow"
+              href="{{ link.url }}"
+              {% if link.active %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span class="site-header__nav-label">{{ link.title | escape }}</span>
+            </a>
+          {% endif %}
         {% endfor %}
-      </nav>
+      </nav-menu>
     </div>
 
     <a href="{{ routes.root_url }}" class="site-header__logo">
@@ -212,13 +273,13 @@
     gap: 1.75rem;
   }
 
-  .site-header__nav a,
+  .site-header__nav-label,
   .site-header__text-link {
     position: relative;
   }
 
   /* Underline that grows from the left on hover / current page */
-  .site-header__nav a::after,
+  .site-header__nav-label::after,
   .site-header__text-link::after {
     content: '';
     position: absolute;
@@ -232,8 +293,11 @@
     transition: transform 0.4s var(--ease-out);
   }
 
-  .site-header__nav a:hover::after,
-  .site-header__nav a[aria-current]::after,
+  .site-header__nav > a:hover .site-header__nav-label::after,
+  .site-header__nav > a[aria-current] .site-header__nav-label::after,
+  .nav-dropdown:hover .site-header__nav-label::after,
+  .nav-dropdown[open] .site-header__nav-label::after,
+  .site-header__nav-label[data-active]::after,
   .site-header__text-link:hover::after {
     transform: scaleX(1);
     transform-origin: left;
@@ -260,6 +324,7 @@
 
   /* Account row at the bottom of the mobile menu: smaller than the page links */
   .mobile-menu__panel .mobile-menu__account {
+    display: flex;
     flex-direction: column;
     gap: 0.4rem;
     margin-top: 1.5rem;
@@ -345,14 +410,81 @@
     inset: var(--header-height) 0 0;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
     gap: 0.25rem;
     padding: 2rem var(--page-margin) 3rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
 
-  .mobile-menu__panel a {
+  /* Bottom-aligned like flex-end, but still scrollable when a group is expanded */
+  .mobile-menu__panel > :first-child {
+    margin-top: auto;
+  }
+
+  .mobile-menu__link {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mobile-menu__link::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Plus that turns into a minus when the group is open */
+  .mobile-menu__plus {
+    position: relative;
+    align-self: center;
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-left: auto;
+  }
+
+  .mobile-menu__plus::before,
+  .mobile-menu__plus::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 1px) 0 auto;
+    height: 2px;
+    background-color: currentcolor;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .mobile-menu__plus::after {
+    transform: rotate(90deg);
+  }
+
+  .mobile-menu__group[open] .mobile-menu__plus::after {
+    transform: rotate(0deg);
+  }
+
+  .mobile-menu__sub {
+    display: grid;
+    padding: 0.75rem 0 1rem 2.4rem;
+  }
+
+  .mobile-menu__panel .mobile-menu__sub a {
+    padding-block: 0.45rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .mobile-menu__sub a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .mobile-menu__panel .mobile-menu__sub .mobile-menu__view-all {
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .mobile-menu__link {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
@@ -360,6 +492,10 @@
     font-size: clamp(2.75rem, 13vw, 5rem);
     line-height: 0.95;
     text-transform: uppercase;
+  }
+
+  .mobile-menu__panel > a,
+  .mobile-menu__group {
     animation: menu-in 0.7s var(--ease-out) both;
     animation-delay: calc(var(--i) * 60ms);
   }
@@ -377,6 +513,133 @@
     }
   }
 
+  /* ---------- Desktop dropdowns ---------- */
+  .site-header__nav {
+    align-items: center;
+    height: 100%;
+  }
+
+  /* The summary fills the header's height, so the pointer never crosses a gap
+     on its way down into the panel (and hover doesn't drop) */
+  .nav-dropdown__toggle {
+    display: flex;
+    align-items: center;
+    height: var(--header-height);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .nav-dropdown__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-dropdown__toggle:focus-visible {
+    outline: none;
+  }
+
+  .nav-dropdown__toggle:focus-visible .site-header__nav-label {
+    outline: 1px solid currentcolor;
+    outline-offset: 4px;
+  }
+
+  /* Positioned against .site-header (position: relative), so it spans the full width */
+  .nav-dropdown__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 3fr;
+    gap: 2rem;
+    padding: 2.5rem var(--page-margin) 3rem;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-foreground);
+    animation: dropdown-in 0.45s var(--ease-out);
+  }
+
+  .nav-dropdown__intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .nav-dropdown__intro p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .nav-dropdown__all {
+    align-self: flex-start;
+    padding-bottom: 2px;
+    border-bottom: 1px solid currentcolor;
+  }
+
+  .nav-dropdown__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.25rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-dropdown__list a {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .nav-dropdown__list .eyebrow {
+    margin-top: 0.45em;
+    color: var(--color-muted);
+    transition: color 0.3s var(--ease-out);
+  }
+
+  .nav-dropdown__title {
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .nav-dropdown__list a:hover .nav-dropdown__title,
+  .nav-dropdown__list a:focus-visible .nav-dropdown__title {
+    transform: translateX(0.4rem);
+  }
+
+  .nav-dropdown__list a:hover .eyebrow,
+  .nav-dropdown__list a[aria-current] .eyebrow {
+    color: var(--color-foreground);
+  }
+
+  /* Current page: a lime marker, same as the "signed in" dot */
+  .nav-dropdown__list a[aria-current] .eyebrow {
+    padding-inline: 0.3em;
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  @keyframes dropdown-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-dropdown__panel,
+    .nav-dropdown__title {
+      animation: none;
+      transition: none;
+    }
+  }
+
   @media (min-width: 990px) {
     .mobile-menu,
     .site-header__search-icon {
@@ -389,6 +652,82 @@
     }
   }
 {% endstylesheet %}
+
+{% javascript %}
+  /*
+    Desktop dropdowns. <details> already handles click, tap and keyboard (Enter / Space);
+    this adds what it can't do on its own:
+    - open on mouse hover, close shortly after the pointer leaves
+    - only one dropdown open at a time
+    - Esc closes and returns focus; tabbing or clicking outside closes
+  */
+  class NavMenu extends HTMLElement {
+    connectedCallback() {
+      this.dropdowns = [...this.querySelectorAll('[data-nav-dropdown]')];
+      this.closeTimer = null;
+
+      this.dropdowns.forEach((dropdown) => {
+        dropdown.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          clearTimeout(this.closeTimer);
+          this.open(dropdown);
+        });
+
+        dropdown.addEventListener('pointerleave', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          this.closeTimer = setTimeout(() => this.close(dropdown), 180);
+        });
+
+        // A mouse user already opened it by hovering: clicking the label shouldn't close it again
+        dropdown.querySelector('summary').addEventListener('click', (event) => {
+          if (event.pointerType === 'mouse' && dropdown.open && dropdown.dataset.hovered) {
+            event.preventDefault();
+          }
+        });
+
+        dropdown.addEventListener('toggle', () => {
+          if (dropdown.open) this.dropdowns.forEach((other) => other !== dropdown && this.close(other));
+          else delete dropdown.dataset.hovered;
+        });
+
+        dropdown.addEventListener('focusout', (event) => {
+          if (!dropdown.contains(event.relatedTarget)) this.close(dropdown);
+        });
+      });
+
+      this.onKeydown = (event) => {
+        if (event.key !== 'Escape') return;
+        const open = this.dropdowns.find((dropdown) => dropdown.open);
+        if (!open) return;
+        this.close(open);
+        open.querySelector('summary').focus();
+      };
+
+      this.onDocumentClick = (event) => {
+        this.dropdowns.forEach((dropdown) => !dropdown.contains(event.target) && this.close(dropdown));
+      };
+
+      document.addEventListener('keydown', this.onKeydown);
+      document.addEventListener('click', this.onDocumentClick);
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('keydown', this.onKeydown);
+      document.removeEventListener('click', this.onDocumentClick);
+    }
+
+    open(dropdown) {
+      dropdown.dataset.hovered = 'true';
+      dropdown.open = true;
+    }
+
+    close(dropdown) {
+      dropdown.open = false;
+    }
+  }
+
+  if (!customElements.get('nav-menu')) customElements.define('nav-menu', NavMenu);
+{% endjavascript %}
 
 {% schema %}
 {
