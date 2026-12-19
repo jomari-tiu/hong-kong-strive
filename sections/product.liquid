@@ -124,6 +124,11 @@
       </div>
     {% endform %}
 
+    {% # Board specs from product metafields. Renders nothing if the product has none. %}
+    {% if section.settings.show_specs %}
+      {% render 'product-specs', product: product %}
+    {% endif %}
+
     {% if product.description != blank %}
       <div class="product__description rte">
         {{ product.description }}
@@ -368,6 +373,13 @@
       "type": "checkbox",
       "id": "show_vendor",
       "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_specs",
+      "label": "Show spec sheet",
+      "info": "Uses product metafields custom.flex, custom.shape, custom.terrain, custom.rider_level",
       "default": true
     },
     {

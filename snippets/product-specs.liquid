@@ -1,0 +1,160 @@
+{% doc %}
+  Spec sheet for a board, built from product metafields (namespace "custom").
+  Each row only shows when that metafield has a value, and the whole sheet
+  is skipped when none do, so products without specs (wax, gift cards) show nothing.
+
+  Metafield definitions (Settings → Custom data → Products):
+  - custom.flex     Integer, 1–10
+  - custom.shape    Single line text (choices: Twin, Directional, Directional twin)
+  - custom.terrain  List of single line text (choices: Park, All-mountain, Powder, Backcountry)
+  - custom.rider_level Single line text (choices: Beginner, Intermediate, Advanced)
+
+  @param {product} product - The product whose specs to show
+
+  @example
+  {% render 'product-specs', product: product %}
+{% enddoc %}
+
+{% liquid
+  # `.value` turns the stored metafield into a normal Liquid value:
+  # integer → number, list → array, single line text → string.
+  assign specs = product.metafields.custom
+  assign flex = specs.flex.value
+  assign shape = specs.shape.value
+  assign terrain = specs.terrain.value
+  assign level = specs.rider_level.value
+%}
+
+{% if flex != blank or shape != blank or terrain != blank or level != blank %}
+  <section class="spec-sheet" aria-labelledby="SpecSheet-{{ product.id }}">
+    <h2 id="SpecSheet-{{ product.id }}" class="spec-sheet__title eyebrow">{{ 'products.specs.title' | t }}</h2>
+
+    <dl class="spec-sheet__rows">
+      {% if flex != blank %}
+        {% assign flex_label = 'products.specs.flex_value' | t: value: flex %}
+        <div class="spec-sheet__row">
+          <dt class="eyebrow">{{ 'products.specs.flex' | t }}</dt>
+          <dd>
+            {% # 10 segments: the first `flex` are filled. Screen readers get the text label instead. %}
+            <span class="flex-meter" role="img" aria-label="{{ flex_label }}">
+              {% for i in (1..10) %}
+                <span class="flex-meter__seg{% if i <= flex %} is-on{% endif %}"></span>
+              {% endfor %}
+            </span>
+            <span class="flex-meter__scale muted" aria-hidden="true">
+              <span>{{ 'products.specs.soft' | t }}</span>
+              <span>{{ flex_label }}</span>
+              <span>{{ 'products.specs.stiff' | t }}</span>
+            </span>
+          </dd>
+        </div>
+      {% endif %}
+
+      {% if shape != blank %}
+        <div class="spec-sheet__row">
+          <dt class="eyebrow">{{ 'products.specs.shape' | t }}</dt>
+          <dd>{{ shape | escape }}</dd>
+        </div>
+      {% endif %}
+
+      {% if terrain != blank %}
+        <div class="spec-sheet__row">
+          <dt class="eyebrow">{{ 'products.specs.terrain' | t }}</dt>
+          <dd class="spec-sheet__tags">
+            {% for item in terrain %}
+              <span class="spec-sheet__tag">{{ item | escape }}</span>
+            {% endfor %}
+          </dd>
+        </div>
+      {% endif %}
+
+      {% if level != blank %}
+        <div class="spec-sheet__row">
+          <dt class="eyebrow">{{ 'products.specs.level' | t }}</dt>
+          <dd>{{ level | escape }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .spec-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .spec-sheet__title {
+    color: var(--color-muted);
+  }
+
+  .spec-sheet__rows {
+    margin: 0;
+    border-top: 1px solid var(--color-foreground);
+  }
+
+  .spec-sheet__row {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    align-items: center;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* The description below already draws a top border: avoid a double line */
+  .spec-sheet__row:last-child {
+    border-bottom: 0;
+  }
+
+  .spec-sheet__row dt {
+    color: var(--color-muted);
+  }
+
+  .spec-sheet__row dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .spec-sheet__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .spec-sheet__tag {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--color-foreground);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  /* Flex meter: 10 bars, filled up to the rating */
+  .flex-meter {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    max-width: 16rem;
+  }
+
+  .flex-meter__seg {
+    height: 0.7rem;
+    background-color: var(--color-surface);
+  }
+
+  .flex-meter__seg.is-on {
+    background-color: var(--color-foreground);
+  }
+
+  .flex-meter__scale {
+    display: flex;
+    justify-content: space-between;
+    max-width: 16rem;
+    margin-top: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+{% endstylesheet %}
