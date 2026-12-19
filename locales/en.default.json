@@ -45,7 +45,9 @@
       "shape": "Shape",
       "terrain": "Terrain",
       "level": "Rider level"
-    }
+    },
+    "description": "Description",
+    "block_needs_product": "This block shows product info. Add it to a product section."
   },
   "blog": {
     "article_comments": "Comments",

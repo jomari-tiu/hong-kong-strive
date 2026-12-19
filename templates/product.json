@@ -1,16 +1,44 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
       "type": "product",
+      "blocks": {
+        "title": {
+          "type": "product-title",
+          "settings": {
+            "show_vendor": true,
+            "size": "medium"
+          }
+        },
+        "price": {
+          "type": "product-price",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy-buttons",
+          "settings": {
+            "show_quantity": true,
+            "show_dynamic_checkout": true
+          }
+        },
+        "specs": {
+          "type": "product-specs",
+          "settings": {}
+        },
+        "description": {
+          "type": "product-description",
+          "settings": {
+            "collapsible": false
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "buy_buttons",
+        "specs",
+        "description"
+      ],
       "settings": {}
     }
   },
