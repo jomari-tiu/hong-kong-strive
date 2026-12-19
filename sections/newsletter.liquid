@@ -1,24 +1,12 @@
 {% comment %}
-  Newsletter band: huge headline on the accent color, underline-style form.
-  Reuses the 'newsletter-form' snippet from the footer.
+  Newsletter band on the accent color. The section is the colored band and a
+  two-column grid; the content is theme blocks: by default a Heading on the left
+  and a Column group (text + Email signup) on the right.
 {% endcomment %}
-
-{% assign heading_lines = section.settings.heading | newline_to_br | split: '<br />' %}
 
 <section class="newsletter full-width">
   <div class="newsletter__inner">
-    <h2 class="newsletter__heading" data-reveal="lines">
-      {% for line in heading_lines %}
-        <span class="line" style="--line: {{ forloop.index0 }};"><span>{{ line | strip | escape }}</span></span>
-      {% endfor %}
-    </h2>
-
-    <div class="newsletter__side" data-reveal style="--i: 2;">
-      {% if section.settings.text != blank %}
-        <div class="rte">{{ section.settings.text }}</div>
-      {% endif %}
-      {% render 'newsletter-form', form_id: section.id %}
-    </div>
+    {% content_for 'blocks' %}
   </div>
 </section>
 
@@ -35,19 +23,6 @@
     max-width: var(--page-width);
     margin-inline: auto;
     padding: clamp(4rem, 10vw, 8rem) var(--page-margin);
-  }
-
-  .newsletter__heading {
-    font-size: calc(clamp(3.5rem, 11vw, 10rem) * var(--heading-scale));
-    line-height: 0.82;
-  }
-
-  .newsletter__side {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 1.5rem;
-    max-width: 30rem;
   }
 
   /* Underline-only input on the accent band */
@@ -88,20 +63,60 @@
 {% schema %}
 {
   "name": "Newsletter",
-  "settings": [
+  "blocks": [
     {
-      "type": "textarea",
-      "id": "heading",
-      "label": "Heading",
-      "default": "First\ntracks"
-    },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "Text",
-      "default": "<p>Drops, restocks and snow reports. 10% off your first order.</p>"
+      "type": "@theme"
     }
   ],
-  "presets": [{ "name": "Newsletter", "category": "Forms" }]
+  "settings": [],
+  "presets": [
+    {
+      "name": "Newsletter",
+      "category": "Forms",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "First\ntracks",
+            "size": "display",
+            "tag": "h2",
+            "parallax": false
+          }
+        },
+        "side": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--vertical",
+            "alignment": "flex-start",
+            "gap": 24,
+            "padding": 0,
+            "divider": false
+          },
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Drops, restocks and snow reports. 10% off your first order.</p>",
+                "style": "lead",
+                "muted": false
+              }
+            },
+            "signup": {
+              "type": "newsletter-signup",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "text",
+            "signup"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "side"
+      ]
+    }
+  ]
 }
 {% endschema %}

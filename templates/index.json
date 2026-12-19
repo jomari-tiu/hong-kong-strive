@@ -12,13 +12,106 @@
     "hero": {
       "type": "hero",
       "settings": {
-        "kicker": "Season 26 — Collection",
-        "meta": "Built for the backcountry",
-        "heading": "Ride\nthe cold",
-        "text": "<p>Boards, bindings and outerwear engineered for deep days and long lines.</p>",
-        "button_label": "Shop boards",
         "overlay_opacity": 20
-      }
+      },
+      "blocks": {
+        "top": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 16,
+            "padding": 0,
+            "divider": false
+          },
+          "blocks": {
+            "kicker": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Season 26 — Collection</p>",
+                "style": "eyebrow",
+                "muted": false
+              }
+            },
+            "meta": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Built for the backcountry</p>",
+                "style": "eyebrow",
+                "muted": false
+              }
+            }
+          },
+          "block_order": [
+            "kicker",
+            "meta"
+          ]
+        },
+        "spacer": {
+          "type": "spacer",
+          "settings": {
+            "flexible": true,
+            "size": 32
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Ride\nthe cold",
+            "size": "hero",
+            "tag": "h1",
+            "parallax": true
+          }
+        },
+        "bottom": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 48,
+            "padding": 0,
+            "divider": true
+          },
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Boards, bindings and outerwear engineered for deep days and long lines.</p>",
+                "style": "lead",
+                "muted": false
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop boards",
+                "style": "primary"
+              }
+            },
+            "scroll": {
+              "type": "scroll-hint",
+              "settings": {}
+            },
+            "push": {
+              "type": "spacer",
+              "settings": {
+                "flexible": true,
+                "size": 0
+              }
+            }
+          },
+          "block_order": [
+            "text",
+            "push",
+            "button",
+            "scroll"
+          ]
+        }
+      },
+      "block_order": [
+        "top",
+        "spacer",
+        "heading",
+        "bottom"
+      ]
     },
     "conditions": {
       "type": "spec-board",
@@ -86,47 +179,133 @@
     "story": {
       "type": "image-with-text",
       "blocks": {
-        "stat-1": {
-          "type": "stat",
+        "eyebrow": {
+          "type": "text",
           "settings": {
-            "value": "14",
-            "label": "Seasons"
+            "text": "<p>Since 2012</p>",
+            "style": "eyebrow",
+            "muted": false
           }
         },
-        "stat-2": {
-          "type": "stat",
+        "heading": {
+          "type": "heading",
           "settings": {
-            "value": "120+",
-            "label": "Pro riders"
+            "heading": "Shaped in\nthe mountains",
+            "size": "section",
+            "tag": "h2",
+            "parallax": false
           }
         },
-        "stat-3": {
-          "type": "stat",
+        "text": {
+          "type": "text",
           "settings": {
-            "value": "100%",
-            "label": "Lifetime warranty"
+            "text": "<p>Every board is pressed in small batches and tested by riders who live where the snow falls. No shortcuts, no seasonal throwaways.</p>",
+            "style": "lead",
+            "muted": true
+          }
+        },
+        "stats": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 0,
+            "padding": 0,
+            "divider": true
+          },
+          "blocks": {
+            "stat-1": {
+              "type": "stat",
+              "settings": {
+                "value": "14",
+                "label": "Seasons"
+              }
+            },
+            "stat-2": {
+              "type": "stat",
+              "settings": {
+                "value": "120+",
+                "label": "Pro riders"
+              }
+            },
+            "stat-3": {
+              "type": "stat",
+              "settings": {
+                "value": "100%",
+                "label": "Lifetime warranty"
+              }
+            }
+          },
+          "block_order": [
+            "stat-1",
+            "stat-2",
+            "stat-3"
+          ]
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Our process",
+            "style": "secondary"
           }
         }
       },
       "block_order": [
-        "stat-1",
-        "stat-2",
-        "stat-3"
+        "eyebrow",
+        "heading",
+        "text",
+        "stats",
+        "button"
       ],
       "settings": {
-        "eyebrow": "Since 2012",
-        "heading": "Shaped in\nthe mountains",
-        "text": "<p>Every board is pressed in small batches and tested by riders who live where the snow falls. No shortcuts, no seasonal throwaways.</p>",
-        "button_label": "Our process",
         "layout": "story--image-left"
       }
     },
     "newsletter": {
       "type": "newsletter",
-      "settings": {
-        "heading": "First\ntracks",
-        "text": "<p>Drops, restocks and snow reports. 10% off your first order.</p>"
-      }
+      "settings": {},
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "First\ntracks",
+            "size": "display",
+            "tag": "h2",
+            "parallax": false
+          }
+        },
+        "side": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--vertical",
+            "alignment": "flex-start",
+            "gap": 24,
+            "padding": 0,
+            "divider": false
+          },
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Drops, restocks and snow reports. 10% off your first order.</p>",
+                "style": "lead",
+                "muted": false
+              }
+            },
+            "signup": {
+              "type": "newsletter-signup",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "text",
+            "signup"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "side"
+      ]
     }
   },
   "order": [
