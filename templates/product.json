@@ -30,19 +30,37 @@
           "settings": {
             "collapsible": false
           }
+        },
+        "setup": {
+          "type": "complete-the-setup",
+          "settings": {
+            "heading": "Complete the setup",
+            "limit": 3,
+            "fallback_collection": "accessories"
+          }
         }
       },
       "block_order": [
         "title",
         "price",
         "buy_buttons",
+        "setup",
         "specs",
         "description"
       ],
       "settings": {}
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {
+        "kicker": "Same lift, different line",
+        "heading": "You might also like",
+        "limit": 4
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "related"
   ]
 }
