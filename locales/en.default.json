@@ -110,7 +110,22 @@
   "password": {
     "title": "This shop is private",
     "password": "Password",
-    "enter": "Enter"
+    "enter": "Enter",
+    "opens_in": "Opening in",
+    "days": "Days",
+    "hours": "Hrs",
+    "minutes": "Min",
+    "seconds": "Sec",
+    "signup_heading": "Get first chair: we'll email you when we open",
+    "board_title": "Lift status",
+    "staff_entry": "Staff entry",
+    "wrong": "That password didn't work. Try again.",
+    "status": {
+      "closed": "Closed",
+      "grooming": "Grooming",
+      "soon": "Opening soon",
+      "open": "Open"
+    }
   },
   "search": {
     "title": "Search",
