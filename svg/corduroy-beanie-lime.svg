@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+<defs>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="28"/>
+  </filter>
+  
+</defs>
+<rect width="1200" height="1600" fill="#0B0B0B"/>
+
+<ellipse cx="600" cy="1250" rx="360" ry="40" fill="#0B0B0B" opacity=".25" filter="url(#shadow)"/>
+<circle cx="600" cy="420" r="120" fill="#EFEEE9" stroke="#0B0B0B" stroke-width="6"/>
+<path d="M 360 1000 Q 340 520 600 500 Q 860 520 840 1000 Z" fill="#D2FF3A" stroke="#0B0B0B" stroke-width="6"/>
+<rect x="340" y="960" width="520" height="210" rx="20" fill="#0B0B0B" stroke="#0B0B0B" stroke-width="6"/>
+<line x1="370" y1="980" x2="370" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="404" y1="980" x2="404" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="438" y1="980" x2="438" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="472" y1="980" x2="472" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="506" y1="980" x2="506" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="540" y1="980" x2="540" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="574" y1="980" x2="574" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="608" y1="980" x2="608" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="642" y1="980" x2="642" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="676" y1="980" x2="676" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="710" y1="980" x2="710" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="744" y1="980" x2="744" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="778" y1="980" x2="778" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/><line x1="812" y1="980" x2="812" y2="1160" stroke="#0B0B0B" stroke-width="5" opacity=".5"/>
+<rect x="540" y="1030" width="120" height="70" rx="6" fill="#0B0B0B"/>
+<text x="600" y="1066" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, sans-serif"
+      font-size="26" fill="#D2FF3A">STRV</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+<defs>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="28"/>
+  </filter>
+  <clipPath id="b"><path d="M 450 290 C 450 150 505 100 600 100 C 695 100 750 150 750 290 Q 738 800 750 1310 C 750 1450 695 1500 600 1500 C 505 1500 450 1450 450 1310 Q 462 800 450 290 Z"/></clipPath>
+</defs>
+<rect width="1200" height="1600" fill="#D2FF3A"/>
+
+<path d="M 450 290 C 450 150 505 100 600 100 C 695 100 750 150 750 290 Q 738 800 750 1310 C 750 1450 695 1500 600 1500 C 505 1500 450 1450 450 1310 Q 462 800 450 290 Z" transform="translate(26 34)" fill="#0B0B0B" opacity=".28" filter="url(#shadow)"/>
+<g clip-path="url(#b)"><rect x="400" y="80.0" width="400" height="289.0" fill="#EFEEE9"/><rect x="400" y="368.0" width="400" height="289.0" fill="#EFEEE9"/><rect x="400" y="656.0" width="400" height="289.0" fill="#D2FF3A"/><rect x="400" y="944.0" width="400" height="289.0" fill="#EFEEE9"/><rect x="400" y="1232.0" width="400" height="289.0" fill="#EFEEE9"/><text x="600" y="800" transform="rotate(-90 600 800)" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, Impact, sans-serif" font-size="120" letter-spacing="12" fill="#0B0B0B">FIRST</text><circle cx="578" cy="580" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="622" cy="580" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="578" cy="620" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="622" cy="620" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="578" cy="660" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="622" cy="660" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="578" cy="960" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="622" cy="960" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="578" cy="1000" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="622" cy="1000" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="578" cy="1040" r="7" fill="#0B0B0B" opacity=".55"/><circle cx="622" cy="1040" r="7" fill="#0B0B0B" opacity=".55"/></g>
+<path d="M 450 290 C 450 150 505 100 600 100 C 695 100 750 150 750 290 Q 738 800 750 1310 C 750 1450 695 1500 600 1500 C 505 1500 450 1450 450 1310 Q 462 800 450 290 Z" fill="none" stroke="#0B0B0B" stroke-width="6"/>
+</svg>

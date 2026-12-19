@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+<defs>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="28"/>
+  </filter>
+  
+</defs>
+<rect width="1200" height="1600" fill="#BFD7E0"/>
+<g transform="translate(-578.0 -834.0) scale(1.9)">
+<ellipse cx="610" cy="1150" rx="380" ry="40" fill="#0B0B0B" opacity=".25" filter="url(#shadow)"/>
+<rect x="250" y="1050" width="700" height="70" rx="30" fill="#3A4147" stroke="#0B0B0B" stroke-width="6"/>
+<circle cx="600" cy="1085" r="95" fill="#D2FF3A" stroke="#0B0B0B" stroke-width="6"/>
+<circle cx="600" cy="1085" r="40" fill="#3A4147" stroke="#0B0B0B" stroke-width="6"/>
+<path d="M 300 1060 L 320 880 Q 560 860 700 930 Q 840 990 930 1055 Z"
+      fill="#3A4147" stroke="#0B0B0B" stroke-width="6" stroke-linejoin="round"/>
+<path d="M 280 1060 L 320 600 Q 340 500 450 490 Q 560 495 565 590 L 580 1050 Z"
+      fill="#3A4147" stroke="#0B0B0B" stroke-width="6"/>
+<path d="M 330 680 Q 430 660 540 700" fill="none" stroke="#D2FF3A" stroke-width="22"/>
+<path d="M 470 900 Q 620 700 800 930" fill="none" stroke="#0B0B0B" stroke-width="92" stroke-linecap="round"/>
+<path d="M 470 900 Q 620 700 800 930" fill="none" stroke="#0B0B0B" stroke-width="80" stroke-linecap="round"/>
+<path d="M 780 1030 Q 880 940 960 1040" fill="none" stroke="#0B0B0B" stroke-width="62" stroke-linecap="round"/>
+<path d="M 780 1030 Q 880 940 960 1040" fill="none" stroke="#0B0B0B" stroke-width="50" stroke-linecap="round"/>
+<rect x="760" y="890" width="70" height="40" rx="8" fill="#D2FF3A" stroke="#0B0B0B" stroke-width="5"
+      transform="rotate(35 795 910)"/></g>
+</svg>

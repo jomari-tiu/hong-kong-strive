@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+<defs>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="28"/>
+  </filter>
+  
+</defs>
+<rect width="1200" height="1600" fill="#EFEEE9"/>
+
+<path d="M 470 300 L 730 300 L 740 560 L 830 600 L 860 1450 L 680 1450 L 605 820 L 595 820 L 520 1450 L 340 1450 L 370 600 L 460 560 Z"
+      transform="translate(24 30)" fill="#0B0B0B" opacity=".25" filter="url(#shadow)"/>
+<path d="M 490 300 L 450 120" stroke="#0B0B0B" stroke-width="40" stroke-linecap="round"/>
+<path d="M 710 300 L 750 120" stroke="#0B0B0B" stroke-width="40" stroke-linecap="round"/>
+<path d="M 490 300 L 450 120" stroke="#D2FF3A" stroke-width="28" stroke-linecap="round"/>
+<path d="M 710 300 L 750 120" stroke="#D2FF3A" stroke-width="28" stroke-linecap="round"/>
+<path d="M 470 300 L 730 300 L 740 560 L 830 600 L 860 1450 L 680 1450 L 605 820 L 595 820 L 520 1450 L 340 1450 L 370 600 L 460 560 Z"
+      fill="#24453A" stroke="#0B0B0B" stroke-width="6" stroke-linejoin="round"/>
+<rect x="520" y="360" width="160" height="120" rx="10" fill="none" stroke="#0B0B0B" stroke-width="6"/>
+<path d="M 370 1050 L 545 1050 M 655 1050 L 832 1050" stroke="#0B0B0B" stroke-width="6"/>
+<path d="M 345 1380 L 525 1380 L 520 1450 L 340 1450 Z" fill="#D2FF3A" stroke="#0B0B0B" stroke-width="5"/>
+<path d="M 675 1380 L 855 1380 L 860 1450 L 680 1450 Z" fill="#D2FF3A" stroke="#0B0B0B" stroke-width="5"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+<defs>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="28"/>
+  </filter>
+  
+</defs>
+<rect width="1200" height="1600" fill="#BFD7E0"/>
+
+<ellipse cx="600" cy="1240" rx="300" ry="36" fill="#0B0B0B" opacity=".25" filter="url(#shadow)"/>
+<clipPath id="g"><path d="M 420 420 Q 600 470 780 420 L 790 1180 Q 600 1230 410 1180 Z"/></clipPath>
+<g clip-path="url(#g)"><rect x="400" y="380" width="400" height="900" fill="#0B0B0B"/><rect x="420" y="620" width="360" height="40" fill="#D2FF3A"/><rect x="420" y="760" width="360" height="40" fill="#D2FF3A"/><rect x="420" y="900" width="360" height="40" fill="#D2FF3A"/></g>
+<path d="M 420 420 Q 600 470 780 420 L 790 1180 Q 600 1230 410 1180 Z" fill="none" stroke="#0B0B0B" stroke-width="6"/>
+<ellipse cx="600" cy="420" rx="180" ry="40" fill="none" stroke="#0B0B0B" stroke-width="6"/>
+</svg>
