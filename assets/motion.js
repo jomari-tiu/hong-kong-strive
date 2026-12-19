@@ -247,8 +247,18 @@
   /* ------------------------------------------------------------------ */
   function init(scope) {
     scope.querySelectorAll('[data-reveal]').forEach((el) => {
-      if (enabled) revealObserver.observe(el);
-      else el.classList.add('is-visible');
+      if (!enabled) {
+        el.classList.add('is-visible');
+        return;
+      }
+      // Already on screen at load (e.g. the bottom row of the hero): play the reveal now.
+      // The observer's -8% margin is for content you scroll to, not content you land on.
+      const top = el.getBoundingClientRect().top;
+      if (top < window.innerHeight && top > -el.offsetHeight) {
+        requestAnimationFrame(() => el.classList.add('is-visible'));
+      } else {
+        revealObserver.observe(el);
+      }
     });
 
     if (!enabled) return;

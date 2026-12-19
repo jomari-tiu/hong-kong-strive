@@ -1,6 +1,6 @@
 {% comment %}
   Brand story: a tall image that drifts inside its frame (parallax), next to a
-  headline, text and a row of stats. Each stat is a block ("120+" / "Pro riders").
+  column of theme blocks (label, heading, text, stats row, button by default).
 {% endcomment %}
 
 <section class="section story {{ section.settings.layout }}">
@@ -22,37 +22,9 @@
     </div>
   </div>
 
+  {% # Everything beside the image is theme blocks: label, heading, text, a Row of Stat blocks, button %}
   <div class="story__content">
-    {% if section.settings.eyebrow != blank %}
-      <p class="eyebrow" data-reveal>{{ section.settings.eyebrow | escape }}</p>
-    {% endif %}
-
-    {% assign heading_lines = section.settings.heading | newline_to_br | split: '<br />' %}
-    <h2 data-reveal="lines">
-      {% for line in heading_lines %}
-        <span class="line" style="--line: {{ forloop.index0 }};"><span>{{ line | strip | escape }}</span></span>
-      {% endfor %}
-    </h2>
-
-    <div class="story__text rte" data-reveal style="--i: 2;">{{ section.settings.text }}</div>
-
-    {% if section.blocks.size > 0 %}
-      <dl class="story__stats">
-        {% for block in section.blocks %}
-          <div class="story__stat" data-reveal style="--i: {{ forloop.index | plus: 2 }};" {{ block.shopify_attributes }}>
-            <dt class="eyebrow muted">{{ block.settings.label | escape }}</dt>
-            <dd class="display">{{ block.settings.value | escape }}</dd>
-          </div>
-        {% endfor %}
-      </dl>
-    {% endif %}
-
-    {% if section.settings.button_label != blank %}
-      <a class="button button--secondary" href="{{ section.settings.button_link }}" data-reveal style="--i: 6;">
-        {{ section.settings.button_label | escape }}
-        <span class="button__arrow" aria-hidden="true">&rarr;</span>
-      </a>
-    {% endif %}
+    {% content_for 'blocks' %}
   </div>
 </section>
 
@@ -90,36 +62,6 @@
     gap: 1.75rem;
   }
 
-  .story__text {
-    max-width: 46ch;
-    font-size: 1.05rem;
-    color: var(--color-muted);
-  }
-
-  .story__stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    width: 100%;
-    border-top: 1px solid var(--color-foreground);
-  }
-
-  .story__stat {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 0.5rem;
-    padding: 1.25rem 1rem 0 0;
-  }
-
-  .story__stat + .story__stat {
-    padding-left: 1rem;
-    border-left: 1px solid var(--color-border);
-  }
-
-  .story__stat dd {
-    margin: 0;
-    font-size: clamp(2.25rem, 4vw, 3.75rem);
-  }
-
   @media (min-width: 990px) {
     .story {
       grid-template-columns: 1fr 1fr;
@@ -136,6 +78,11 @@
 {% schema %}
 {
   "name": "Story with stats",
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
   "settings": [
     {
       "type": "image_picker",
@@ -144,64 +91,103 @@
       "info": "Portrait photos work best"
     },
     {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Label",
-      "default": "Since 2012"
-    },
-    {
-      "type": "textarea",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Shaped in\nthe mountains"
-    },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "Text",
-      "default": "<p>Every board is pressed in small batches and tested by riders who live where the snow falls. No shortcuts, no seasonal throwaways.</p>"
-    },
-    {
-      "type": "text",
-      "id": "button_label",
-      "label": "Button label",
-      "default": "Our process"
-    },
-    {
-      "type": "url",
-      "id": "button_link",
-      "label": "Button link"
-    },
-    {
       "type": "select",
       "id": "layout",
       "label": "Image position",
       "options": [
-        { "value": "story--image-left", "label": "Left" },
-        { "value": "story--image-right", "label": "Right" }
+        {
+          "value": "story--image-left",
+          "label": "Left"
+        },
+        {
+          "value": "story--image-right",
+          "label": "Right"
+        }
       ],
       "default": "story--image-left"
     }
   ],
-  "blocks": [
-    {
-      "type": "stat",
-      "name": "Stat",
-      "settings": [
-        { "type": "text", "id": "value", "label": "Number", "default": "120+" },
-        { "type": "text", "id": "label", "label": "Label", "default": "Riders" }
-      ]
-    }
-  ],
-  "max_blocks": 3,
   "presets": [
     {
       "name": "Story with stats",
       "category": "Story",
-      "blocks": [
-        { "type": "stat", "settings": { "value": "14", "label": "Seasons" } },
-        { "type": "stat", "settings": { "value": "120+", "label": "Pro riders" } },
-        { "type": "stat", "settings": { "value": "100%", "label": "Lifetime warranty" } }
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Since 2012</p>",
+            "style": "eyebrow",
+            "muted": false
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Shaped in\nthe mountains",
+            "size": "section",
+            "tag": "h2",
+            "parallax": false
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Every board is pressed in small batches and tested by riders who live where the snow falls. No shortcuts, no seasonal throwaways.</p>",
+            "style": "lead",
+            "muted": true
+          }
+        },
+        "stats": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 0,
+            "padding": 0,
+            "divider": true
+          },
+          "blocks": {
+            "stat-1": {
+              "type": "stat",
+              "settings": {
+                "value": "14",
+                "label": "Seasons"
+              }
+            },
+            "stat-2": {
+              "type": "stat",
+              "settings": {
+                "value": "120+",
+                "label": "Pro riders"
+              }
+            },
+            "stat-3": {
+              "type": "stat",
+              "settings": {
+                "value": "100%",
+                "label": "Lifetime warranty"
+              }
+            }
+          },
+          "block_order": [
+            "stat-1",
+            "stat-2",
+            "stat-3"
+          ]
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Our process",
+            "style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "stats",
+        "button"
       ]
     }
   ]
