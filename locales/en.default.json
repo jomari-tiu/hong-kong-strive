@@ -18,7 +18,11 @@
       "one": "Cart, {{ count }} item",
       "other": "Cart, {{ count }} items"
     },
-    "cart": "Cart"
+    "cart": "Cart",
+    "greeting": "Hi, {{ name }}",
+    "log_in": "Log in",
+    "signed_in": "Signed in",
+    "your_account": "Your account"
   },
   "products": {
     "add_to_cart": "Add to cart",
