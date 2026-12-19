@@ -31,7 +31,17 @@
     "from_price_html": "From {{ price }}",
     "placeholder_title": "Product title",
     "view": "View product",
-    "sold_out_note": "This one's gone for now. Check back soon."
+    "sold_out_note": "This one's gone for now. Check back soon.",
+    "specs": {
+      "title": "Spec sheet",
+      "flex": "Flex",
+      "flex_value": "{{ value }}/10",
+      "soft": "Soft",
+      "stiff": "Stiff",
+      "shape": "Shape",
+      "terrain": "Terrain",
+      "level": "Rider level"
+    }
   },
   "blog": {
     "article_comments": "Comments",
