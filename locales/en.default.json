@@ -47,7 +47,17 @@
       "level": "Rider level"
     },
     "description": "Description",
-    "block_needs_product": "This block shows product info. Add it to a product section."
+    "block_needs_product": "This block shows product info. Add it to a product section.",
+    "setup": {
+      "heading": "Complete the setup",
+      "count": {
+        "one": "{{ count }} item",
+        "other": "{{ count }} items"
+      },
+      "add": "Add",
+      "add_label": "Add {{ title }} to cart",
+      "editor_hint": "No picks for this product yet. Add them in admin (Complete the setup metafield) or set a fallback collection."
+    }
   },
   "blog": {
     "article_comments": "Comments",
