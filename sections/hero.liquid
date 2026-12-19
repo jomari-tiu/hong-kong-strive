@@ -1,16 +1,15 @@
 {% comment %}
   Full-screen parallax hero.
 
+  The section owns the VISUALS: background image, parallax, darkening, height.
+  The CONTENT is theme blocks: by default a row of labels, a flexible spacer,
+  a big heading (with parallax drift) and a bottom row with text, button and
+  scroll hint. Merchants can reorder, remove or add blocks in the editor.
+
   Parallax = layers moving at different speeds while you scroll:
-  - the image wrapper has data-parallax="0.35" → it drifts down slower than the page
-  - the headline has data-parallax="-0.12"  → it drifts up faster
+  the image wrapper has data-parallax="0.35" → it drifts down slower than the page.
   The image is scaled up (--parallax-scale) so its edges never show while it moves.
-
-  Each line of the heading (one per line in the textarea) is wrapped in a mask
-  so it can slide up into view: data-reveal="lines".
 {% endcomment %}
-
-{% assign heading_lines = section.settings.heading | newline_to_br | split: '<br />' %}
 
 <section
   class="hero full-width"
@@ -35,46 +34,9 @@
     </div>
   </div>
 
+  {% # Blocks stack top to bottom; a flexible Spacer block pushes what follows it down %}
   <div class="hero__content">
-    <div class="hero__top" data-reveal>
-      {% if section.settings.kicker != blank %}
-        <p class="eyebrow">{{ section.settings.kicker | escape }}</p>
-      {% endif %}
-      {% if section.settings.meta != blank %}
-        <p class="eyebrow">{{ section.settings.meta | escape }}</p>
-      {% endif %}
-    </div>
-
-    <h1 class="hero__heading" data-reveal="lines">
-      <span data-parallax="-0.12" class="hero__heading-inner">
-        {% for line in heading_lines %}
-          <span class="line" style="--line: {{ forloop.index0 }};"><span>{{ line | strip | escape }}</span></span>
-        {% endfor %}
-      </span>
-    </h1>
-
-    <div class="hero__bottom">
-      {% if section.settings.text != blank %}
-        <div class="hero__text rte" data-reveal style="--i: 4;">{{ section.settings.text }}</div>
-      {% endif %}
-
-      {% if section.settings.button_label != blank %}
-        <a
-          class="button"
-          href="{{ section.settings.button_link | default: routes.all_products_collection_url }}"
-          data-reveal
-          style="--i: 5;"
-        >
-          {{ section.settings.button_label | escape }}
-          <span class="button__arrow" aria-hidden="true">&rarr;</span>
-        </a>
-      {% endif %}
-
-      <p class="hero__scroll eyebrow" aria-hidden="true" data-reveal style="--i: 6;">
-        {{ 'general.scroll' | t }}
-        <span class="hero__scroll-line"></span>
-      </p>
-    </div>
+    {% content_for 'blocks' %}
   </div>
 </section>
 
@@ -124,131 +86,27 @@
 
   .hero__content {
     position: relative;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 2rem;
-    padding: calc(var(--header-height) + 2rem) var(--page-margin) 2rem;
-  }
-
-  .hero__top {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .hero__heading {
-    align-self: end;
-    font-size: calc(clamp(3.75rem, 14.5vw, 15rem) * var(--heading-scale));
-    line-height: 0.82;
-    letter-spacing: -0.01em;
-  }
-
-  .hero__heading-inner {
-    display: block;
-  }
-
-  .hero__bottom {
-    display: grid;
+    flex-direction: column;
     gap: 1.5rem;
-    align-items: end;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgb(255 255 255 / 0.35);
-  }
-
-  .hero__text {
-    max-width: 38ch;
-    font-size: 1.05rem;
-    opacity: 0.9;
-  }
-
-  .hero .button {
-    justify-self: start;
-  }
-
-  .hero__scroll {
-    display: none;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .hero__scroll-line {
-    position: relative;
-    width: 4rem;
-    height: 1px;
-    overflow: hidden;
-    background-color: rgb(255 255 255 / 0.3);
-  }
-
-  .hero__scroll-line::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-color: #fff;
-    animation: scroll-hint 2.2s var(--ease-out) infinite;
-  }
-
-  @keyframes scroll-hint {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(100%); }
-  }
-
-  @media (min-width: 990px) {
-    .hero__bottom {
-      grid-template-columns: 1fr auto auto;
-      gap: 3rem;
-    }
-
-    .hero__scroll {
-      display: flex;
-    }
+    padding: calc(var(--header-height) + 2rem) var(--page-margin) 2rem;
   }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "Parallax hero",
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
   "settings": [
     {
       "type": "image_picker",
       "id": "image",
       "label": "Background image",
       "info": "Use a wide photo, at least 2400px wide"
-    },
-    {
-      "type": "text",
-      "id": "kicker",
-      "label": "Top left label",
-      "default": "Season 26 — Collection"
-    },
-    {
-      "type": "text",
-      "id": "meta",
-      "label": "Top right label",
-      "default": "Built for the backcountry"
-    },
-    {
-      "type": "textarea",
-      "id": "heading",
-      "label": "Heading",
-      "info": "Each line break becomes its own animated line. Keep it short.",
-      "default": "Ride\nthe cold"
-    },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "Text",
-      "default": "<p>Boards, bindings and outerwear engineered for deep days and long lines.</p>"
-    },
-    {
-      "type": "text",
-      "id": "button_label",
-      "label": "Button label",
-      "default": "Shop boards"
-    },
-    {
-      "type": "url",
-      "id": "button_link",
-      "label": "Button link"
     },
     {
       "type": "range",
@@ -261,6 +119,109 @@
       "default": 20
     }
   ],
-  "presets": [{ "name": "Parallax hero", "category": "Banners" }]
+  "presets": [
+    {
+      "name": "Parallax hero",
+      "category": "Banners",
+      "blocks": {
+        "top": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 16,
+            "padding": 0,
+            "divider": false
+          },
+          "blocks": {
+            "kicker": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Season 26 — Collection</p>",
+                "style": "eyebrow",
+                "muted": false
+              }
+            },
+            "meta": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Built for the backcountry</p>",
+                "style": "eyebrow",
+                "muted": false
+              }
+            }
+          },
+          "block_order": [
+            "kicker",
+            "meta"
+          ]
+        },
+        "spacer": {
+          "type": "spacer",
+          "settings": {
+            "flexible": true,
+            "size": 32
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Ride\nthe cold",
+            "size": "hero",
+            "tag": "h1",
+            "parallax": true
+          }
+        },
+        "bottom": {
+          "type": "group",
+          "settings": {
+            "layout_direction": "group--horizontal",
+            "gap": 48,
+            "padding": 0,
+            "divider": true
+          },
+          "blocks": {
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Boards, bindings and outerwear engineered for deep days and long lines.</p>",
+                "style": "lead",
+                "muted": false
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop boards",
+                "style": "primary"
+              }
+            },
+            "scroll": {
+              "type": "scroll-hint",
+              "settings": {}
+            },
+            "push": {
+              "type": "spacer",
+              "settings": {
+                "flexible": true,
+                "size": 0
+              }
+            }
+          },
+          "block_order": [
+            "text",
+            "push",
+            "button",
+            "scroll"
+          ]
+        }
+      },
+      "block_order": [
+        "top",
+        "spacer",
+        "heading",
+        "bottom"
+      ]
+    }
+  ]
 }
 {% endschema %}
